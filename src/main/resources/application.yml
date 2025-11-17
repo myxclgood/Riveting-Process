@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: approval-workflow
+  datasource:
+    url: jdbc:h2:mem:approvaldb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+logging:
+  level:
+    com.processcard: DEBUG
+    org.springframework.security: DEBUG
