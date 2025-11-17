@@ -6,12 +6,14 @@ import { IVersionRepository } from '../../infrastructure/repositories/IVersionRe
 import { IProcessCardRepository } from '../../infrastructure/repositories/IProcessCardRepository';
 import { IAuditLogRepository } from '../../infrastructure/repositories/IAuditLogRepository';
 import { AuditLog } from '../entities/AuditLog';
+import { ItpService } from './ItpService';
 
 export class VersionService {
   constructor(
     private versionRepository: IVersionRepository,
     private cardRepository: IProcessCardRepository,
-    private auditLogRepository: IAuditLogRepository
+    private auditLogRepository: IAuditLogRepository,
+    private itpService?: ItpService
   ) {}
 
   async createInitialVersion(card: ProcessCard, userId: string): Promise<ProcessCardVersion> {
@@ -132,6 +134,10 @@ export class VersionService {
       card.latestPublishedVersionId = versionId;
       card.updatedAt = new Date();
       await this.cardRepository.update(card);
+    }
+
+    if (this.itpService) {
+      await this.itpService.generateItpFromVersion(updatedVersion, userId);
     }
 
     return updatedVersion;

@@ -1,6 +1,6 @@
 # Process Card Version Control System
 
-A comprehensive version control system for managing process cards with full versioning, snapshots, diffs, and audit trails.
+A comprehensive version control system for managing process cards with full versioning, snapshots, diffs, audit trails, and automatic ITP (Inspection and Test Plan) generation.
 
 ## Features
 
@@ -11,6 +11,9 @@ A comprehensive version control system for managing process cards with full vers
 - **Diff Generation**: Compare any two versions with structured diff output
 - **Business Rules**: Enforce publish rules including validation of required fields
 - **Audit Events**: All state transitions emit audit events for compliance
+- **ITP Management**: Automatic generation of Inspection and Test Plans when versions are published
+- **Checkpoint Tracking**: Monitor and update checkpoint statuses with full audit trail
+- **Document Integration**: Track when documents need regeneration based on checkpoint changes
 
 ## Architecture
 
@@ -37,6 +40,9 @@ src/
 - **ProcessParameter**: Parameters for each step
 - **AuditLog**: Audit trail for version state transitions
 - **VersionDiff**: Structured differences between versions
+- **ItpPlan**: Inspection and Test Plan linked to a version
+- **ItpStepCheckpoint**: Checkpoint for each process step
+- **ItpAuditLog**: Audit trail for ITP checkpoint changes
 
 ### Version States
 
@@ -63,6 +69,16 @@ src/
 - `POST /api/versions/:versionId/publish` - Publish draft version
 - `POST /api/versions/:versionId/rollback` - Rollback/cancel version
 - `GET /api/versions/:v1/diff/:v2` - Get diff between two versions
+
+### ITP (Inspection and Test Plans)
+
+- `GET /api/itp/:itpId` - Get specific ITP plan
+- `GET /api/itp/card/:cardId` - Get all ITP plans for a card
+- `GET /api/itp/version/:versionId` - Get ITP plan for a version
+- `PUT /api/itp/:itpId/checkpoints/:checkpointId` - Update checkpoint
+- `PUT /api/itp/:itpId/checkpoints` - Update multiple checkpoints
+- `DELETE /api/itp/:itpId/checkpoints/:checkpointId/document-flag` - Clear document regeneration flag
+- `GET /api/itp/:itpId/history` - Get ITP audit history
 
 ### Health Check
 
@@ -96,6 +112,15 @@ Required validations before publishing:
 - Can rollback DRAFT or PUBLISHED versions
 - Rollback changes state to ARCHIVED
 - Cannot rollback already ARCHIVED versions
+
+### ITP (Inspection and Test Plan)
+
+- ITP plans are automatically generated when a version is published
+- Each ITP contains checkpoints for all steps in the version
+- Checkpoints track inspection status (PENDING, IN_PROGRESS, PASSED, FAILED, SKIPPED, NOT_APPLICABLE)
+- Manual checkpoint adjustments are audited
+- Document regeneration flags alert when ITP documents need updating
+- Complete audit trail for all checkpoint changes
 
 ## Usage Examples
 

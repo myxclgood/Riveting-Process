@@ -1,0 +1,8 @@
+export enum ItpCheckpointStatus {
+  PENDING = 'PENDING',
+  IN_PROGRESS = 'IN_PROGRESS',
+  PASSED = 'PASSED',
+  FAILED = 'FAILED',
+  SKIPPED = 'SKIPPED',
+  NOT_APPLICABLE = 'NOT_APPLICABLE'
+}
