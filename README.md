@@ -234,46 +234,81 @@
   - 工时分析
   - 问题统计
 
-### 5. 基础数据管理模块
+### 5. 生产系统集成模块 (Production Integration)
 
-#### 5.1 产品管理
+#### 5.1 自动同步
+- **发布触发**: 工艺卡发布时自动触发集成
+  - 自动打包工艺卡数据为标准载荷
+  - 异步推送到生产执行系统
+  - 实时记录集成事件到数据库
+  
+- **事件跟踪**: 完整的集成事件跟踪
+  - 每次推送记录集成事件
+  - 记录请求URL、载荷、响应
+  - 跟踪推送状态和时间
+
+#### 5.2 重试机制
+- **自动重试**: 失败后自动重试
+  - 指数退避算法（2^n分钟）
+  - 可配置最大重试次数（默认3次）
+  - 记录每次重试时间和结果
+  
+- **手动重试**: 支持手动重新同步
+  - 单个事件重新同步
+  - 批量重新同步失败事件
+  - 查看失败原因和历史
+
+#### 5.3 监控和管理
+- **集成监控**: 实时监控集成状态
+  - 查询所有集成事件
+  - 过滤失败事件
+  - 查看事件详情和错误信息
+  
+- **配置管理**: 灵活的配置选项
+  - 配置目标系统URL
+  - 启用/禁用集成功能
+  - 配置超时时间
+
+### 6. 基础数据管理模块
+
+#### 6.1 产品管理
 - 产品型号管理
 - 产品结构管理
 - 产品BOM管理
 
-#### 5.2 设备管理
+#### 6.2 设备管理
 - 设备台账
 - 设备分类
 - 设备状态管理
 
-#### 5.3 人员管理
+#### 6.3 人员管理
 - 人员信息
 - 技能管理
 - 权限管理
 
-#### 5.4 物料管理
+#### 6.4 物料管理
 - 铆钉库管理
 - 辅助材料管理
 - 物料规格管理
 
-### 6. 系统管理模块
+### 7. 系统管理模块
 
-#### 6.1 用户管理
+#### 7.1 用户管理
 - 用户账号管理
 - 角色管理
 - 权限配置
 
-#### 6.2 组织管理
+#### 7.2 组织管理
 - 部门管理
 - 车间管理
 - 班组管理
 
-#### 6.3 字典管理
+#### 7.3 字典管理
 - 数据字典维护
 - 编码规则管理
 - 枚举值管理
 
-#### 6.4 日志管理
+#### 7.4 日志管理
 - 操作日志
 - 登录日志
 - 异常日志
@@ -376,12 +411,17 @@ riveting-process-system/
 │   │   │           │   ├── process/     # 工艺管理
 │   │   │           │   ├── itp/         # ITP管理
 │   │   │           │   ├── production/  # 生产执行
+│   │   │           │   ├── integration/ # 集成管理
 │   │   │           │   └── system/      # 系统管理
 │   │   │           ├── service/         # 服务层
 │   │   │           │   ├── process/
 │   │   │           │   ├── itp/
 │   │   │           │   ├── production/
 │   │   │           │   └── system/
+│   │   │           ├── integration/     # 集成模块
+│   │   │           │   ├── service/     # 集成服务
+│   │   │           │   ├── connector/   # 外部系统连接器
+│   │   │           │   └── dto/         # 集成数据传输对象
 │   │   │           ├── mapper/          # 数据访问层
 │   │   │           ├── entity/          # 实体类
 │   │   │           ├── dto/             # 数据传输对象
@@ -430,6 +470,16 @@ mysql -u root -p riveting_process < docs/sql/init.sql
 ### 3. 配置修改
 修改 `src/main/resources/application-dev.yml` 中的数据库连接信息
 
+#### 集成服务配置（可选）
+如需启用与生产系统的集成，在 `application-dev.yml` 或 `application-prod.yml` 中配置：
+```yaml
+integration:
+  production:
+    url: http://production-system-host:port/api/production/receive  # 生产系统接收端点
+    enabled: true          # 启用集成功能
+    timeout: 5000          # 超时时间（毫秒）
+```
+
 ### 4. 启动项目
 ```bash
 mvn clean install
@@ -444,6 +494,21 @@ mvn spring-boot:run
 ## API接口说明
 
 详见 Swagger API 文档: http://localhost:8080/swagger-ui.html
+
+### 核心API列表
+
+#### 工艺卡管理
+- `POST /api/process/card/create` - 创建工艺卡
+- `PUT /api/process/card/update` - 更新工艺卡
+- `POST /api/process/card/publish/{id}` - 发布工艺卡（自动触发生产系统集成）
+- `GET /api/process/card/list` - 查询工艺卡列表
+
+#### 生产系统集成
+- `GET /api/integration/events` - 查询集成事件列表
+- `GET /api/integration/events/failed` - 查询失败的集成事件
+- `GET /api/integration/events/{eventId}` - 查询集成事件详情
+- `POST /api/integration/events/resync/{eventId}` - 手动重新同步单个事件
+- `POST /api/integration/events/resync-all` - 批量重新同步所有失败事件
 
 ## 开发规范
 

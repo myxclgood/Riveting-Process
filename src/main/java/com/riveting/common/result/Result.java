@@ -71,4 +71,8 @@ public class Result<T> implements Serializable {
     public static <T> Result<T> fail(ResultCode resultCode) {
         return new Result<>(resultCode.getCode(), resultCode.getMessage());
     }
+
+    public static <T> Result<T> error(String message) {
+        return new Result<>(ResultCode.FAIL.getCode(), message);
+    }
 }

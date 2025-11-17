@@ -48,3 +48,9 @@ logging:
     com.riveting: debug
   file:
     name: logs/riveting-process-dev.log
+
+integration:
+  production:
+    url: http://localhost:8080/api/production/receive
+    enabled: false
+    timeout: 5000

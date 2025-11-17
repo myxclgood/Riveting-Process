@@ -381,6 +381,40 @@ CREATE TABLE `approval_node` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='审批节点表';
 
 -- ----------------------------
+-- 12. 集成事件表
+-- ----------------------------
+DROP TABLE IF EXISTS `integration_event`;
+CREATE TABLE `integration_event` (
+  `id` BIGINT(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `event_type` VARCHAR(50) NOT NULL COMMENT '事件类型(PROCESS_CARD_PUBLISH, ITP_PLAN_PUBLISH)',
+  `business_id` BIGINT(20) NOT NULL COMMENT '业务ID(工艺卡ID或ITP计划ID)',
+  `business_code` VARCHAR(50) COMMENT '业务编号',
+  `payload` TEXT COMMENT '推送数据载荷(JSON)',
+  `target_system` VARCHAR(50) DEFAULT 'PRODUCTION_SYSTEM' COMMENT '目标系统',
+  `status` TINYINT(2) DEFAULT 0 COMMENT '状态(0-待推送 1-推送中 2-推送成功 3-推送失败)',
+  `retry_count` INT(5) DEFAULT 0 COMMENT '重试次数',
+  `max_retry` INT(5) DEFAULT 3 COMMENT '最大重试次数',
+  `last_retry_time` DATETIME COMMENT '最后重试时间',
+  `next_retry_time` DATETIME COMMENT '下次重试时间',
+  `success_time` DATETIME COMMENT '成功时间',
+  `error_message` TEXT COMMENT '错误信息',
+  `request_url` VARCHAR(500) COMMENT '请求URL',
+  `response_code` INT(10) COMMENT '响应状态码',
+  `response_body` TEXT COMMENT '响应内容',
+  `create_by` VARCHAR(50) COMMENT '创建人',
+  `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_by` VARCHAR(50) COMMENT '更新人',
+  `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `deleted` TINYINT(1) DEFAULT 0 COMMENT '删除标识(0-未删除 1-已删除)',
+  `remark` VARCHAR(500) COMMENT '备注',
+  PRIMARY KEY (`id`),
+  KEY `idx_business_id` (`business_id`),
+  KEY `idx_event_type` (`event_type`),
+  KEY `idx_status` (`status`),
+  KEY `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='集成事件表';
+
+-- ----------------------------
 -- 插入示例数据
 -- ----------------------------
 

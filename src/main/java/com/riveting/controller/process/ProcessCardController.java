@@ -2,9 +2,12 @@ package com.riveting.controller.process;
 
 import com.riveting.common.result.Result;
 import com.riveting.entity.ProcessCard;
+import com.riveting.integration.service.ProductionIntegrationService;
+import com.riveting.service.ProcessCardService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -14,6 +17,12 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/process/card")
 public class ProcessCardController {
+
+    @Autowired
+    private ProcessCardService processCardService;
+
+    @Autowired
+    private ProductionIntegrationService productionIntegrationService;
 
     @ApiOperation("创建工艺卡")
     @PostMapping("/create")
@@ -85,7 +94,12 @@ public class ProcessCardController {
     public Result<Void> publish(
             @ApiParam(value = "工艺卡ID", required = true) 
             @PathVariable Long id) {
-        return Result.success("工艺卡发布成功");
+        boolean success = processCardService.publish(id);
+        if (success) {
+            productionIntegrationService.syncProcessCardToProduction(id);
+            return Result.success("工艺卡发布成功，正在同步到生产系统");
+        }
+        return Result.error("工艺卡发布失败");
     }
 
     @ApiOperation("作废工艺卡")
